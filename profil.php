@@ -3,7 +3,7 @@ require __DIR__ . '/includes/layout.php';
 
 // Koneksi database
 if (!isset($conn) || !($conn instanceof mysqli)) {
-    $conn = require $_SERVER['DOCUMENT_ROOT'] . '/CivicHub-2/config/database.php';
+    $conn = require __DIR__ . '/config/database.php';
 }
 
 $u = require_login();

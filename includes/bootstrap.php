@@ -189,10 +189,9 @@ function find_user_by_email(string $email): ?array
 {
     global $conn;
 
-    if (!isset($conn) || !($conn instanceof mysqli)) {
-        $conn = require $_SERVER['DOCUMENT_ROOT']
-            . '/CivicHub-2/config/database.php';
-    }
+if (!isset($conn) || !($conn instanceof mysqli)) {
+    $conn = require __DIR__ . '/../config/database.php';
+}
 
     $stmt = $conn->prepare(
         "SELECT * FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1"
@@ -211,11 +210,9 @@ function find_user_by_email(string $email): ?array
 function find_user(int $id): ?array {
     global $conn;
 
-    if (!isset($conn) || !($conn instanceof mysqli)) {
-        $conn = require $_SERVER['DOCUMENT_ROOT']
-            . '/CivicHub-2/config/database.php';
-    }
-
+if (!isset($conn) || !($conn instanceof mysqli)) {
+    $conn = require __DIR__ . '/../config/database.php';
+}
     $stmt = $conn->prepare("SELECT * FROM users WHERE id = ? LIMIT 1");
     $stmt->bind_param('i', $id);
     $stmt->execute();
