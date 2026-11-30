@@ -1,13 +1,11 @@
-
 <?php
 require __DIR__ . '/includes/layout.php';
 guest_only();
 
 // Koneksi database MySQLi CivicHub.
 if (!isset($conn) || !($conn instanceof mysqli)) {
-    $conn = require $_SERVER['DOCUMENT_ROOT'] . '/CivicHub-2/config/database.php';
+    $conn = require __DIR__ . '/config/database.php';
 }
-
 $step = (int) ($_GET['step'] ?? 1);
 if (!in_array($step, [1, 2, 3], true)) {
     redirect('daftar.php?step=1');

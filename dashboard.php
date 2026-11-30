@@ -5,8 +5,7 @@ $u = require_login();
 $admin = $u['role'] === 'admin';
 
 if (!isset($conn) || !($conn instanceof mysqli)) {
-    $conn = require $_SERVER['DOCUMENT_ROOT']
-        . '/CivicHub-2/config/database.php';
+    $conn = require __DIR__ . '/config/database.php';
 }
 
 if ($admin) {

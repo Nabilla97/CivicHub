@@ -6,7 +6,7 @@ function layout_current_user(): array
     $u = require_login();
 
     if (!isset($GLOBALS['conn']) || !($GLOBALS['conn'] instanceof mysqli)) {
-        $GLOBALS['conn'] = require $_SERVER['DOCUMENT_ROOT'] . '/CivicHub-2/config/database.php';
+$GLOBALS['conn'] = require __DIR__ . '/../config/database.php';
     }
 
     $conn = $GLOBALS['conn'];
