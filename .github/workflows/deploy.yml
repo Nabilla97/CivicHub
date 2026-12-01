@@ -2,11 +2,11 @@
 name: CivicHub CI/CD
 
 on:
-  push:
+  pull_request:
     branches:
       - main
 
-  pull_request:
+  push:
     branches:
       - main
 
@@ -46,3 +46,4 @@ jobs:
 
       - name: Deploy CivicHub with Docker
         run: docker compose up -d --build
+
