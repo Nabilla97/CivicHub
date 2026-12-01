@@ -10,28 +10,40 @@ on:
     branches:
       - main
 
+  workflow_dispatch:
+
 jobs:
-  build:
-    name: Docker Build Test
+  validate:
+    name: Pull Request & Docker Validation
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
 
-      - name: Build Docker image
+      - name: Validate Docker Compose
+        run: docker compose config --quiet
+
+      - name: Build PHP-FPM application
         run: docker compose build web
+
+      - name: Test Nginx configuration
+        run: docker compose run --rm nginx nginx -t
 
   deploy:
     name: Deploy CivicHub
-    needs: build
-    if: github.event_name == 'push'
     runs-on: self-hosted
+    needs: validate
+
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
 
-      - name: Deploy CivicHub
+      - name: Pull latest changes
+        run: git pull origin main
+
+      - name: Deploy CivicHub with Docker
         run: docker compose up -d --build
 
