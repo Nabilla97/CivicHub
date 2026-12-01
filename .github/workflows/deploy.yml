@@ -1,12 +1,30 @@
+
 name: CivicHub CI/CD
 
 on:
+  pull_request:
+    branches:
+      - main
+
   push:
     branches:
       - main
 
 jobs:
+  build:
+    name: Docker Build Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Build Docker image
+        run: docker compose build web
+
   deploy:
+    name: Deploy CivicHub
+    if: github.event_name == 'push'
     runs-on: self-hosted
 
     steps:
@@ -15,3 +33,4 @@ jobs:
 
       - name: Deploy CivicHub
         run: docker compose up -d --build
+
