@@ -24,6 +24,7 @@ jobs:
 
   deploy:
     name: Deploy CivicHub
+    needs: build
     if: github.event_name == 'push'
     runs-on: self-hosted
 
