@@ -1,4 +1,3 @@
-cat > .github/workflows/deploy.yml <<'EOF'
 name: CivicHub CI/CD
 
 on:
@@ -63,4 +62,3 @@ jobs:
 
           cd "$DEPLOY_DIR"
           docker compose up -d --build
-EOF
