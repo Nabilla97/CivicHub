@@ -1,0 +1,110 @@
+
+name: CivicHub Scheduled Auto Merge
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+  actions: write
+
+jobs:
+  auto-merge:
+    name: Check and Merge Pull Requests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Find eligible pull requests and merge
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+
+            const requiredChecks = [
+              'Pull Request & Docker Validation'
+            ];
+
+            const { data: pullRequests } = await github.rest.pulls.list({
+              owner,
+              repo,
+              state: 'open',
+              base: 'main',
+              per_page: 100
+            });
+
+            if (pullRequests.length === 0) {
+              core.info('No open pull requests found.');
+              return;
+            }
+
+            for (const pr of pullRequests) {
+              core.info(`Checking PR #${pr.number}: ${pr.title}`);
+
+              if (pr.draft) continue;
+
+              const { data: details } = await github.rest.pulls.get({
+                owner,
+                repo,
+                pull_number: pr.number
+              });
+
+              if (details.mergeable !== true) continue;
+
+              const { data: checkData } = await github.rest.checks.listForRef({
+                owner,
+                repo,
+                ref: pr.head.sha,
+                per_page: 100
+              });
+
+              const checks = new Map();
+
+              for (const check of checkData.check_runs) {
+                const previous = checks.get(check.name);
+
+                if (
+                  !previous ||
+                  new Date(check.started_at || 0) >
+                  new Date(previous.started_at || 0)
+                ) {
+                  checks.set(check.name, check);
+                }
+              }
+
+              const allChecksPassed = requiredChecks.every(name => {
+                const check = checks.get(name);
+                return check &&
+                  check.status === 'completed' &&
+                  check.conclusion === 'success';
+              });
+
+              if (!allChecksPassed) {
+                core.info('Skipped: required checks have not passed.');
+                continue;
+              }
+
+              const { data: mergeResult } = await github.rest.pulls.merge({
+                owner,
+                repo,
+                pull_number: pr.number,
+                merge_method: 'merge'
+              });
+
+              if (mergeResult.merged) {
+                core.info(`Successfully merged PR #${pr.number}.`);
+
+                await github.rest.actions.createWorkflowDispatch({
+                  owner,
+                  repo,
+                  workflow_id: 'deploy.yml',
+                  ref: 'main'
+                });
+
+                core.info('Deployment workflow successfully triggered.');
+              }
+            }
